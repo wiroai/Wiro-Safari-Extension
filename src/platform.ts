@@ -1,13 +1,14 @@
-import type { KeyValueStore, Platform } from '../core/src/platform.js';
+import type { KeyValueStore, Platform, StoreOffer, StorePurchase } from '../core/src/platform.js';
 import { CALLBACK_URL } from './platform-constants.js';
 
 export { AUTH_MESSAGE, CALLBACK_URL } from './platform-constants.js';
 
-// Safari's side of the core: browser.storage and browser.tabs. Safari has no
-// identity API (Apple: "Initiate an OAuth flow in a new tab"), so sign-in opens
-// wiro.ai in a tab; wiro.ai sends the browser back to CALLBACK_URL, where the
-// callback content script hands the address to the background, which finishes
-// the sign-in (see background.ts).
+// Safari's side of the core: browser.storage, browser.tabs and the Wiro AI
+// app's App Store purchases. Safari has no identity API (Apple: "Initiate an
+// OAuth flow in a new tab"), so sign-in opens Wiro's sign-in page in a tab;
+// Wiro sends the browser back to CALLBACK_URL, where the callback content
+// script hands the address to the background, which finishes the sign-in
+// (see background.ts).
 
 function store(area: browser.storage.StorageArea, areaName: string): KeyValueStore {
   return {
@@ -28,12 +29,62 @@ function store(area: browser.storage.StorageArea, areaName: string): KeyValueSto
   };
 }
 
+// The Wiro AI app sells Wiro credit through the App Store, and the panel asks it
+// through native messaging. Safari hands every message to the extension's
+// handler in the app (SafariWebExtensionHandler.swift):
+//   { type: 'store.open', offer }          -> { ok: true }
+//   { type: 'store.pending' }              -> { purchases: StorePurchase[] }
+//   { type: 'store.finish', transactionIds } -> { ok: true }
+// An answer with an `error` string is a refusal.
+const NATIVE_APP = 'ai.wiro.safari.Extension';
+
+async function askApp(message: Record<string, unknown>): Promise<Record<string, unknown>> {
+  let answer: unknown;
+  try {
+    answer = await browser.runtime.sendNativeMessage(NATIVE_APP, message);
+  } catch {
+    throw new Error('The Wiro AI app did not answer. Open it once, then try again.');
+  }
+  if (!answer || typeof answer !== 'object') throw new Error('The Wiro AI app sent an answer the extension could not read.');
+  const record = answer as Record<string, unknown>;
+  if (typeof record['error'] === 'string' && record['error']) throw new Error(record['error']);
+  return record;
+}
+
+/** A purchase as the app lists it, or undefined when a field is missing. */
+function toPurchase(value: unknown): StorePurchase | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const item = value as Record<string, unknown>;
+  const id = item['transactionId'];
+  const transactionId = typeof id === 'string' ? id : typeof id === 'number' && Number.isSafeInteger(id) ? String(id) : '';
+  const { productId, signedTransaction, purchaseDate } = item;
+  if (!transactionId || typeof productId !== 'string' || !productId || typeof signedTransaction !== 'string' || !signedTransaction) return undefined;
+  return { transactionId, productId, signedTransaction, ...(typeof purchaseDate === 'number' ? { purchaseDate } : {}) };
+}
+
+const appStore: NonNullable<Platform['store']> = {
+  async openPaywall(offer: StoreOffer) {
+    const answer = await askApp({ type: 'store.open', offer });
+    if (answer['ok'] !== true) throw new Error('The App Store purchase window did not open. Try again.');
+  },
+  async pending() {
+    const answer = await askApp({ type: 'store.pending' });
+    const purchases = Array.isArray(answer['purchases']) ? answer['purchases'] : [];
+    return purchases.map(toPurchase).filter((item): item is StorePurchase => item !== undefined);
+  },
+  async finish(transactionIds: string[]) {
+    if (transactionIds.length === 0) return;
+    const answer = await askApp({ type: 'store.finish', transactionIds });
+    if (answer['ok'] !== true) throw new Error('The Wiro AI app did not close the purchases. They are checked again next time.');
+  },
+};
+
 export const safariPlatform: Platform = {
   name: 'safari',
   version: browser.runtime.getManifest().version,
   storage: store(browser.storage.local, 'local'),
   session: store(browser.storage.session, 'session'),
-  clientName: 'Wiro for Safari',
+  clientId: 'wiro-extension-safari',
   redirectUri: () => CALLBACK_URL,
   async launchAuth(url) {
     await browser.tabs.create({ url });
@@ -41,6 +92,8 @@ export const safariPlatform: Platform = {
     return undefined;
   },
   openTab: url => void browser.tabs.create({ url }),
+  // The panel counts in credits and sells them in the app.
+  store: appStore,
   // Safari shows the right-click items only on websites the extension may use,
   // so the panel asks for every website (it must run inside a click).
   siteAccess: {
