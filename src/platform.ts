@@ -35,6 +35,7 @@ function store(area: browser.storage.StorageArea, areaName: string): KeyValueSto
 //   { type: 'store.open', offer }          -> { ok: true }
 //   { type: 'store.pending' }              -> { purchases: StorePurchase[] }
 //   { type: 'store.finish', transactionIds } -> { ok: true }
+//   { type: 'store.signout' }              -> { ok: true }
 // An answer with an `error` code is a refusal.
 const NATIVE_APP = 'ai.wiro.safari.Extension';
 
@@ -86,6 +87,11 @@ const appStore: NonNullable<Platform['store']> = {
     if (transactionIds.length === 0) return;
     const answer = await askApp({ type: 'store.finish', transactionIds });
     if (answer['ok'] !== true) throw new Error('The Wiro AI app did not close the purchases. They are checked again next time.');
+  },
+  // The app forgets the saved offer and its attribution customer id. The core
+  // does not wait for the answer and ignores a failure.
+  async signedOut() {
+    await askApp({ type: 'store.signout' });
   },
 };
 

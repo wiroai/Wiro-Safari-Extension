@@ -1,0 +1,141 @@
+{
+  "identifier" : "5B1E8C27",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "10.00",
+      "familyShareable" : false,
+      "internalID" : "6832458901",
+      "localizations" : [
+        {
+          "description" : "700 extra credits that never expire",
+          "displayName" : "700 credits",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "ai.wiro.safari.credit.10",
+      "referenceName" : "700 credits",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "20.00",
+      "familyShareable" : false,
+      "internalID" : "6832458902",
+      "localizations" : [
+        {
+          "description" : "1,400 extra credits that never expire",
+          "displayName" : "1,400 credits",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "ai.wiro.safari.credit.20",
+      "referenceName" : "1,400 credits",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "50.00",
+      "familyShareable" : false,
+      "internalID" : "6832458903",
+      "localizations" : [
+        {
+          "description" : "3,500 extra credits that never expire",
+          "displayName" : "3,500 credits",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "ai.wiro.safari.credit.50",
+      "referenceName" : "3,500 credits",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "100.00",
+      "familyShareable" : false,
+      "internalID" : "6832458904",
+      "localizations" : [
+        {
+          "description" : "7,000 extra credits that never expire",
+          "displayName" : "7,000 credits",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "ai.wiro.safari.credit.100",
+      "referenceName" : "7,000 credits",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21700001",
+      "localizations" : [
+
+      ],
+      "name" : "Wiro AI plans",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "5.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6832458911",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "350 credits each week",
+              "displayName" : "Weekly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "ai.wiro.safari.plan.weekly",
+          "recurringSubscriptionPeriod" : "P1W",
+          "referenceName" : "Weekly",
+          "subscriptionGroupID" : "21700001",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "15.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6832458912",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "1,050 credits each month",
+              "displayName" : "Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "ai.wiro.safari.plan.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Monthly",
+          "subscriptionGroupID" : "21700001",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 2,
+    "minor" : 0
+  }
+}

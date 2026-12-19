@@ -2,7 +2,22 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>ai.wiro.safari</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>wiro-safari</string>
+			</array>
+		</dict>
+	</array>
 	<key>SFSafariWebExtensionConverterVersion</key>
 	<string>27.2</string>
+	<key>WiroAppGroup</key>
+	<string>$(TeamIdentifierPrefix)ai.wiro.safari</string>
 </dict>
 </plist>
