@@ -17,6 +17,10 @@
       "children": [
         { "path": "AppDelegate.swift", "target-membership": [ "Wiro/compile-sources" ] },
         { "path": "ViewController.swift", "target-membership": [ "Wiro/compile-sources" ] },
+        { "path": "CreditOffer.swift", "target-membership": [ "Wiro/compile-sources" ] },
+        { "path": "CreditStore.swift", "target-membership": [ "Wiro/compile-sources" ] },
+        { "path": "CreditsWindowController.swift", "target-membership": [ "Wiro/compile-sources" ] },
+        { "path": "Attribution.swift", "target-membership": [ "Wiro/compile-sources" ] },
         {
           "kind": "variant-group",
           "name": "Main.storyboard",
@@ -31,6 +35,8 @@
         },
         { "path": "Assets.xcassets", "target-membership": [ "Wiro/resources" ] },
         { "path": "Info.plist" },
+        { "path": "Wiro.entitlements" },
+        { "path": "PrivacyInfo.xcprivacy", "target-membership": [ "Wiro/resources" ] },
         {
           "kind": "group",
           "path": "Resources",
@@ -50,6 +56,8 @@
             { "path": "Icon.png", "target-membership": [ "Wiro/resources" ] },
             { "path": "Style.css", "target-membership": [ "Wiro/resources" ] },
             { "path": "Script.js", "target-membership": [ "Wiro/resources" ] },
+            { "path": "Credits.html", "target-membership": [ "Wiro/resources" ] },
+            { "path": "Credits.js", "target-membership": [ "Wiro/resources" ] },
           ],
         },
       ],
@@ -73,8 +81,30 @@
         },
         { "path": "SafariWebExtensionHandler.swift", "target-membership": [ "Wiro Extension/compile-sources" ] },
         { "path": "Info.plist" },
+        { "path": "Wiro Extension.entitlements" },
       ],
     }, {
+      "kind": "group",
+      "path": "Shared",
+      "children": [
+        {
+          "path": "SharedPurchases.swift",
+          "target-membership": [
+            "Wiro/compile-sources",
+            "Wiro Extension/compile-sources",
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "path": "Vendor/Roasit",
+      "children": [
+        { "path": "Roasit.swift", "target-membership": [ "Wiro/compile-sources" ] },
+        { "path": "README.md" },
+      ],
+    },
+    { "path": "Wiro.storekit" },
+    {
       "kind": "group",
       "name": "Products",
       "children": [
@@ -105,9 +135,10 @@
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_ENTITLEMENTS": "Wiro/Wiro.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "COMBINE_HIDPI_IMAGES": "YES",
-        "CURRENT_PROJECT_VERSION": "18",
+        "CURRENT_PROJECT_VERSION": "19",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "ENABLE_OUTGOING_NETWORK_CONNECTIONS": "YES",
@@ -115,8 +146,8 @@
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "Wiro/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Wiro AI",
-        "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.productivity",
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
+        "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.productivity",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "",
         "INFOPLIST_KEY_NSMainStoryboardFile": "Main",
         "INFOPLIST_KEY_NSPrincipalClass": "NSApplication",
@@ -125,7 +156,7 @@
           "$(inherited)",
           "@executable_path/../Frameworks",
         ],
-        "MARKETING_VERSION": "0.1.5",
+        "MARKETING_VERSION": "0.2.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
@@ -153,8 +184,9 @@
         "resources",
       ],
       "build-settings": {
+        "CODE_SIGN_ENTITLEMENTS": "Wiro Extension/Wiro Extension.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "18",
+        "CURRENT_PROJECT_VERSION": "19",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
@@ -168,7 +200,7 @@
           "@executable_path/../../../../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "12.0",
-        "MARKETING_VERSION": "0.1.5",
+        "MARKETING_VERSION": "0.2.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",

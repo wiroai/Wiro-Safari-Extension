@@ -54,12 +54,13 @@ Each action lists the Wiro models made for it, so new models show up without an 
 ## How Safari differs
 
 - **No side panel.** The toolbar button opens the panel as a popup. A right-click opens the panel in a tab (a second click reuses that tab), because Safari's popup closes as soon as focus moves.
-- **No identity API.** Apple's guidance is to start the OAuth flow in a new tab. The sign-in opens wiro.ai in a tab; wiro.ai sends the browser back to `https://wiro.ai/extension/callback`; the callback content script hands that address to the background, which checks it and trades the one-time code for tokens (PKCE, the verifier never leaves the extension), then closes the tab. The panel follows the sign-in through storage.
+- **No identity API.** Apple's guidance is to start the OAuth flow in a new tab. The sign-in opens Wiro's sign-in page in a tab; Wiro sends the browser back to `https://wiro.ai/extension/callback`; the callback content script hands that address to the background, which checks it and trades the one-time code for tokens (PKCE, the verifier never leaves the extension), then closes the tab. The panel follows the sign-in through storage. Sign-in uses Wiro's OAuth 2.1 server on `api.wiro.ai` with the extension's own OAuth client, `wiro-extension-safari`, and the extension then calls the Wiro API (`https://api.wiro.ai/v1`) directly. Version 0.2.0 asks everyone to sign in once more: the sign-in of earlier versions is ended and removed.
+- **Credits from the App Store.** The Wiro AI app sells Wiro credit through the App Store. The panel shows prices and the balance in credits (1 credit = $0.01), Get credits opens the app's purchase window, and the extension hands each purchase to Wiro, which adds the credit to the signed-in account. Links to the wallet and run history on wiro.ai are left out.
 - **On the Mac.** Safari on iOS has no right-click menus for extensions.
 
 ## Install
 
-Wiro AI for Safari is not on the Mac App Store: build it from this repository and run it on your Mac, as below. In Chrome, Brave, Vivaldi or Arc, install Wiro AI from the [Chrome Web Store](https://chromewebstore.google.com/detail/wiro-ai-tools-for-images/cehkhdmppbnfeahegjjkdhangjelehab); in Edge, from [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wiro-ai-tools-for-images/obkibkhehpojlejdoinhlmoofalgaddg); in Whale, from the [Naver Whale Store](https://store.whale.naver.com/detail/elgobhnkemhlhfakdmpijbknhehnkgle); in Firefox, from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wiro-ai/).
+Wiro AI for Safari comes inside the Wiro AI app for the Mac, which sells Wiro credit through the App Store. To run it from source, build it from this repository on your Mac, as below. In Chrome, Brave, Vivaldi or Arc, install Wiro AI from the [Chrome Web Store](https://chromewebstore.google.com/detail/wiro-ai-tools-for-images/cehkhdmppbnfeahegjjkdhangjelehab); in Edge, from [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wiro-ai-tools-for-images/obkibkhehpojlejdoinhlmoofalgaddg); in Whale, from the [Naver Whale Store](https://store.whale.naver.com/detail/elgobhnkemhlhfakdmpijbknhehnkgle); in Firefox, from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wiro-ai/).
 
 ## Build
 
@@ -81,9 +82,9 @@ After a core change: `git -C core pull origin main`, rebuild, and commit the new
 
 ## How it is built
 
-The shared code (sign-in, MCP client, actions, model gateway, pricing and the panel UI) lives in [Wiro-Extension-Core](https://github.com/wiroai/Wiro-Extension-Core), included here as the `core/` submodule. This repo adds the Safari parts:
+The shared code (sign-in, the Wiro API client, actions, model gateway, pricing and the panel UI) lives in [Wiro-Extension-Core](https://github.com/wiroai/Wiro-Extension-Core), included here as the `core/` submodule. This repo adds the Safari parts:
 
-- `src/platform.ts`: storage and tabs for the core.
+- `src/platform.ts`: storage, tabs and the app's App Store purchases for the core. It asks the app through native messaging: `store.open` opens the purchase window, `store.pending` lists the purchases Wiro has not confirmed yet, and `store.finish` closes the ones Wiro took.
 - `src/background.ts`: the background page (non-persistent; Safari did not always start a service worker at launch, and it keeps no right-click menus across a restart). It builds the right-click menus each time it starts, opens the panel for a click and finishes the sign-in.
 - `src/callback.ts`: a content script that runs only on `https://wiro.ai/extension/callback`.
 - `src/panel.ts`, `public/panel.html`: the panel, shown as the toolbar popup and in a tab.
@@ -92,7 +93,7 @@ The shared code (sign-in, MCP client, actions, model gateway, pricing and the pa
 
 ## Mac App Store
 
-Shipping the app on the Mac App Store needs an Apple Developer Program membership. In Xcode, choose Product > Archive, then upload to App Store Connect. The bundle identifiers are `ai.wiro.safari` (app) and `ai.wiro.safari.Extension` (extension).
+Shipping the app on the Mac App Store needs an Apple Developer Program membership. The app sells Wiro credit as in-app purchases. In Xcode, choose Product > Archive, then upload to App Store Connect. The bundle identifiers are `ai.wiro.safari` (app) and `ai.wiro.safari.Extension` (extension).
 
 ## Permissions
 
@@ -100,6 +101,7 @@ Shipping the app on the Mac App Store needs an Apple Developer Program membershi
 | --- | --- |
 | `contextMenus` | the Wiro entries in the right-click menu |
 | `storage` | the sign-in tokens, the tray, run history and the last model picked per action |
+| `nativeMessaging` | asking the Wiro AI app for its App Store purchases of Wiro credit |
 | content script on `https://wiro.ai/extension/callback*` | finishing the sign-in |
 | website access (`<all_urls>`) | Safari shows an extension's right-click items only on websites it may use. The Sign in button asks for every website once (Always Allow on Every Website); the panel offers the same button until it is granted. The extension still reads only what you right-click. |
 

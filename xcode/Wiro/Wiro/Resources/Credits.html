@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+
+    <link rel="stylesheet" href="Style.css">
+    <script src="Credits.js" defer></script>
+</head>
+<body class="credits">
+    <main>
+        <img class="icon" src="Icon.png" width="64" height="64" alt="">
+
+        <h1>Wiro credits</h1>
+        <p class="lede" id="balance" hidden></p>
+        <p class="lede strong" id="hint" hidden></p>
+
+        <div class="notice" id="status" role="status" hidden>
+            <span class="spinner"></span>
+            <span class="text"></span>
+        </div>
+        <button class="secondary" id="retry" data-action="retry" hidden>Try again</button>
+        <button class="primary" id="open-safari" data-action="open-safari" hidden>Open Safari</button>
+
+        <section class="group" id="plans" hidden>
+            <h2 class="label">Plans</h2>
+            <p class="plan-state" id="plan-state" hidden></p>
+            <ul class="rows"></ul>
+            <p class="note" id="plan-note" hidden></p>
+            <p class="note" id="extras-later" hidden></p>
+        </section>
+
+        <section class="group" id="packs" hidden>
+            <h2 class="label">Extra credit</h2>
+            <ul class="rows"></ul>
+            <p class="note">Extra credit never expires.</p>
+        </section>
+
+        <nav class="links">
+            <button class="link" data-action="restore">Restore Purchases</button>
+            <button class="link" data-action="manage">Manage subscription</button>
+            <button class="link" data-action="terms">Terms of Use</button>
+            <button class="link" data-action="privacy">Privacy Policy</button>
+        </nav>
+    </main>
+</body>
+</html>

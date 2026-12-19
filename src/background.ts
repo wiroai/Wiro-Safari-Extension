@@ -65,6 +65,10 @@ browser.contextMenus.onClicked.addListener((info, tab) => {
 
 const oauth = new OAuth(safariPlatform, DEFAULT_CONFIG);
 
+// Versions before 0.2.0 signed in somewhere else. After the update that sign-in
+// is ended and dropped, and the panel asks for a new one.
+browser.runtime.onInstalled.addListener(() => void oauth.dropOldSignIn());
+
 interface AuthCallback {
   type: string;
   url: string;

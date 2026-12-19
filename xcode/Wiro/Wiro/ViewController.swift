@@ -4,7 +4,8 @@
 //
 //  The setup window: shows whether the Safari extension is on, explains how to
 //  turn it on and opens Safari Settings or Safari. It stays open (no quit) and
-//  follows the extension's state while the user changes it in Safari.
+//  follows the extension's state while the user changes it in Safari. Its
+//  Wiro credits button opens the purchase window.
 //
 
 import Cocoa
@@ -59,9 +60,9 @@ class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHan
         case "open-preferences":
             SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) { _ in }
         case "open-safari":
-            if let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") {
-                NSWorkspace.shared.openApplication(at: safari, configuration: NSWorkspace.OpenConfiguration())
-            }
+            AppLinks.openSafari()
+        case "open-credits":
+            CreditsWindowController.shared.show()
         case "refresh-state":
             refreshState()
         default:

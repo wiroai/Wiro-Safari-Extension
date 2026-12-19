@@ -5,30 +5,37 @@
     box-sizing: border-box;
 }
 
+/* Wiro colours, light and dark. The setup window (Main.html) and the purchase window (Credits.html) share them. */
 :root {
     color-scheme: light dark;
-    --bg: #ffffff;
-    --ink: #111111;
-    --muted: #6b6b70;
-    --line: #e4e4e7;
-    --step: #f4f4f5;
-    --button: #111111;
-    --button-ink: #ffffff;
-    --on: #1f9d55;
-    --off: #d97706;
+    --bg: #F9F8F5;
+    --ink: #16140F;
+    --body: #3D3A33;
+    --muted: #706C62;
+    --line: #E5E1D8;
+    --step: #F2EFE8;
+    --card: #FFFFFF;
+    --button: #16140F;
+    --button-ink: #FFFFFF;
+    --on: #2E7D52;
+    --off: #C99A40;
+    --error: #B3471E;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #1e1e1f;
-        --ink: #f4f4f5;
-        --muted: #a1a1aa;
-        --line: #3a3a3d;
-        --step: #2a2a2c;
-        --button: #f4f4f5;
-        --button-ink: #111111;
-        --on: #34c46e;
-        --off: #f59e0b;
+        --bg: #12100D;
+        --ink: #F7F3EA;
+        --body: #D8D1C5;
+        --muted: #AAA297;
+        --line: #2F2C26;
+        --step: #1E1C17;
+        --card: #171510;
+        --button: #F7F3EA;
+        --button-ink: #12100D;
+        --on: #4CAF76;
+        --off: #DCAE55;
+        --error: #E08960;
     }
 }
 
@@ -164,4 +171,179 @@ body[data-state="on"] .steps[data-show~="on"],
 body[data-state="off"] .steps[data-show~="off"],
 body[data-state="unknown"] .steps[data-show~="unknown"] {
     display: block !important;
+}
+
+/* The purchase window (Credits.html). */
+
+[hidden] {
+    display: none !important;
+}
+
+body.credits main {
+    gap: 12px;
+    padding-top: 24px;
+}
+
+body.credits .icon {
+    border-radius: 14px;
+}
+
+.lede {
+    margin: -6px 0 0;
+    color: var(--muted);
+    text-align: center;
+}
+
+.lede.strong {
+    margin-top: 0;
+    color: var(--body);
+    font-size: 15px;
+}
+
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--step);
+    color: var(--ink);
+}
+
+.notice[data-tone="ok"] { color: var(--on); font-weight: 600; }
+.notice[data-tone="error"] { color: var(--error); }
+.notice .spinner { display: none; margin-top: 2px; }
+.notice[data-tone="busy"] .spinner { display: inline-block; }
+
+.spinner {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.group {
+    width: 100%;
+}
+
+.label {
+    margin: 4px 2px 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.plan-state {
+    margin: 0 2px 8px;
+    color: var(--body);
+}
+
+.plan-state[data-problem="true"] {
+    color: var(--error);
+}
+
+.rows {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 8px 8px 8px 14px;
+}
+
+.row + .row {
+    border-top: 1px solid var(--line);
+}
+
+.row .text {
+    flex: 1;
+    min-width: 0;
+}
+
+.row .title {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.row .detail {
+    color: var(--body);
+    font-size: 13px;
+}
+
+.row .current {
+    padding: 0 8px;
+    color: var(--on);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+button.price {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 104px;
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--button);
+    color: var(--button-ink);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.note {
+    margin: 8px 2px 0;
+    color: var(--muted);
+    font-size: 12.5px;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 18px;
+    margin-top: 6px;
+}
+
+button.link {
+    width: auto;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+}
+
+button:disabled {
+    opacity: 0.45;
+}
+
+button:disabled:active {
+    opacity: 0.45;
 }

@@ -18,5 +18,6 @@ for (const button of document.querySelectorAll('button.open-preferences')) {
     button.addEventListener('click', () => post('open-preferences'));
 }
 document.querySelector('button.open-safari').addEventListener('click', () => post('open-safari'));
+document.querySelector('button.open-credits').addEventListener('click', () => post('open-credits'));
 
 setInterval(() => post('refresh-state'), 2000);
