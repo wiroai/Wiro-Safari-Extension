@@ -35,8 +35,16 @@ function store(area: browser.storage.StorageArea, areaName: string): KeyValueSto
 //   { type: 'store.open', offer }          -> { ok: true }
 //   { type: 'store.pending' }              -> { purchases: StorePurchase[] }
 //   { type: 'store.finish', transactionIds } -> { ok: true }
-// An answer with an `error` string is a refusal.
+// An answer with an `error` code is a refusal.
 const NATIVE_APP = 'ai.wiro.safari.Extension';
+
+const APP_REFUSALS: Record<string, string> = {
+  APP_NOT_OPENED: 'The Wiro AI app did not open. Open it from the Applications folder, then try again.',
+  OFFER_MISSING: 'The Wiro AI app did not get the offer. Try again.',
+  NOT_SAVED: 'The Wiro AI app could not save this. Try again.',
+  NOT_READ: 'The Wiro AI app could not read its purchases. Try again.',
+  UNKNOWN_MESSAGE: 'This version of the Wiro AI app does not sell credits. Update it, then try again.',
+};
 
 async function askApp(message: Record<string, unknown>): Promise<Record<string, unknown>> {
   let answer: unknown;
@@ -47,19 +55,21 @@ async function askApp(message: Record<string, unknown>): Promise<Record<string, 
   }
   if (!answer || typeof answer !== 'object') throw new Error('The Wiro AI app sent an answer the extension could not read.');
   const record = answer as Record<string, unknown>;
-  if (typeof record['error'] === 'string' && record['error']) throw new Error(record['error']);
+  const refusal = record['error'];
+  if (typeof refusal === 'string' && refusal) throw new Error(APP_REFUSALS[refusal] ?? 'The Wiro AI app could not do this. Try again.');
   return record;
 }
 
-/** A purchase as the app lists it, or undefined when a field is missing. */
+/** A purchase as the app lists it, or undefined without its id or signed transaction. */
 function toPurchase(value: unknown): StorePurchase | undefined {
   if (!value || typeof value !== 'object') return undefined;
   const item = value as Record<string, unknown>;
   const id = item['transactionId'];
   const transactionId = typeof id === 'string' ? id : typeof id === 'number' && Number.isSafeInteger(id) ? String(id) : '';
   const { productId, signedTransaction, purchaseDate } = item;
-  if (!transactionId || typeof productId !== 'string' || !productId || typeof signedTransaction !== 'string' || !signedTransaction) return undefined;
-  return { transactionId, productId, signedTransaction, ...(typeof purchaseDate === 'number' ? { purchaseDate } : {}) };
+  if (!transactionId || typeof signedTransaction !== 'string' || !signedTransaction) return undefined;
+  // Wiro reads the product from the signed transaction too.
+  return { transactionId, productId: typeof productId === 'string' ? productId : '', signedTransaction, ...(typeof purchaseDate === 'number' ? { purchaseDate } : {}) };
 }
 
 const appStore: NonNullable<Platform['store']> = {
