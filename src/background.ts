@@ -1,5 +1,5 @@
 import { buildMenus, jobFromClick, JOB_KEY, type MenusApi } from '../core/src/background/menus.js';
-import { loadCatalog } from '../core/src/catalog/catalog.js';
+import { loadCatalog, withoutCategories } from '../core/src/catalog/catalog.js';
 import { DEFAULT_CONFIG } from '../core/src/config.js';
 import { OAuth } from '../core/src/auth/oauth.js';
 import { AUTH_MESSAGE, CALLBACK_URL, safariPlatform } from './platform.js';
@@ -23,7 +23,7 @@ const menus: MenusApi = {
 };
 
 async function buildAllMenus(): Promise<void> {
-  const catalog = await loadCatalog(safariPlatform.storage, DEFAULT_CONFIG.catalogUrl);
+  const catalog = withoutCategories(await loadCatalog(safariPlatform.storage, DEFAULT_CONFIG.catalogUrl), safariPlatform.hiddenCategories);
   await buildMenus(menus, catalog);
 }
 

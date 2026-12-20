@@ -28,6 +28,8 @@ await build({ ...common, format: 'iife', entryPoints: { background: resolve(root
 await build({ ...common, format: 'esm', entryPoints: { panel: resolve(root, 'src/panel.ts') }, outdir: dist, loader: { '.css': 'css' } });
 
 await cp(resolve(root, 'public'), dist, { recursive: true });
+// The content filter's arithmetic, built from the core (npm run build:kernels there), next to its models in public/safety.
+await cp(resolve(root, 'core/safety/kernels.wasm'), resolve(dist, 'safety/kernels.wasm'));
 
 const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8'));
 const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));

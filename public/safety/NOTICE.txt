@@ -1,0 +1,21 @@
+Wiro AI for Safari: the on-device content filter
+
+These files check prompts, pictures, clips and results on the Mac. Nothing is
+sent anywhere to be checked.
+
+image.bin
+  The picture model. Converted by Wiro to its own file format, with 6-bit
+  weights, from Marqo/nsfw-image-detection-384 by Marqo
+  (https://huggingface.co/Marqo/nsfw-image-detection-384), licensed under the
+  Apache License, Version 2.0 (LICENSE-APACHE-2.0.txt in this folder).
+
+text.bin, vocab.txt
+  Wiro's prompt model and its vocabulary, trained by Wiro. Part of its training
+  labels came from content-safety-guard-small and multilingual-ncii-guard-base
+  by Horizon Labs (Copyright 2026 Horizon Labs, Apache License, Version 2.0),
+  which are fine-tuned from mmBERT by the mmBERT authors (Johns Hopkins
+  University CLSP, MIT License).
+
+kernels.wasm
+  The filter's arithmetic, built from core/safety/kernels.ts in this
+  repository's core (MIT License).
