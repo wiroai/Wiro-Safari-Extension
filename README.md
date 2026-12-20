@@ -16,7 +16,7 @@ Right-click any image, video, audio clip, text or page in Safari to run Wiro AI 
 
 </div>
 
-Wiro puts its AI models one right-click away. Pick what you want done with an image, a video, an audio clip, selected text or the page, choose a model from the live Wiro catalog, and the result comes back in the Wiro panel. You sign in with your Wiro account, runs are paid from your Wiro wallet, and the panel shows the price before you start.
+Wiro puts its AI models one right-click away. Pick what you want done with an image, a video, an audio clip, selected text or the page, choose a model from the live Wiro catalog, and the result comes back in the Wiro panel. You sign in with your Wiro account, runs are paid with Wiro credits bought in the app through the App Store, and the panel shows the price before you start.
 
 <p align="center">
   <img src=".github/assets/screenshots/01-photo-to-video.png" alt="The Wiro panel turning a photo of a dog into a video" width="49%">
@@ -43,7 +43,7 @@ Wiro puts its AI models one right-click away. Pick what you want done with an im
 
 | Right-click on | Actions |
 | --- | --- |
-| An image | make a video, edit with a prompt, upscale, restore an old photo, remove the background, blur faces, find objects, make a 3D model, ask about it, extract or translate its text, make a product ad, add effects, make a song from it, make it talk, try clothes on |
+| An image | make a video, edit with a prompt, upscale, restore an old photo, remove the background, blur faces, find objects, make a 3D model, ask about it, extract or translate its text, make a product ad, make a song from it |
 | A video | edit with a prompt, upscale, add music, ask about it |
 | An audio clip | transcribe it, change the voice |
 | Selected text | generate an image or a video, read it aloud, turn it into a song, translate it, summarize it |
@@ -56,6 +56,7 @@ Each action lists the Wiro models made for it, so new models show up without an 
 - **No side panel.** The toolbar button opens the panel as a popup. A right-click opens the panel in a tab (a second click reuses that tab), because Safari's popup closes as soon as focus moves.
 - **No identity API.** Apple's guidance is to start the OAuth flow in a new tab. The sign-in opens Wiro's sign-in page in a tab; Wiro sends the browser back to `https://wiro.ai/extension/callback`; the callback content script hands that address to the background, which checks it and trades the one-time code for tokens (PKCE, the verifier never leaves the extension), then closes the tab. The panel follows the sign-in through storage. Sign-in uses Wiro's OAuth 2.1 server on `api.wiro.ai` with the extension's own OAuth client, `wiro-extension-safari`, and the extension then calls the Wiro API (`https://api.wiro.ai/v1`) directly. Version 0.2.0 asks everyone to sign in once more: the sign-in of earlier versions is ended and removed.
 - **Credits from the App Store.** The Wiro AI app sells Wiro credit through the App Store. The panel shows prices and the balance in credits (1 credit = $0.01), Get credits opens the app's purchase window, and the extension hands each purchase to Wiro, which adds the credit to the signed-in account. Links to the wallet and run history on wiro.ai are left out.
+- **Content rules, checked on the Mac.** Before a run, the extension checks the prompt, each picture and frames from each clip on the Mac, with word rules and two small models packaged in the app (`public/safety/`, about 8 MB). Before a result shows, it checks the result the same way. Nothing is sent anywhere to be checked, and a refused request is never sent or charged. Each model's own content filter runs at its strictest, and the settings that loosen it are not shown. Templates that change real people are left out of this build: Effects, Make it talk, Try it on, face swap, voice clone, lip sync and dubbing, motion transfer, and the fields that take a voice to copy or a sound for a video to follow. Uncensored models are left out of every build. A photo or clip of a person needs a one-time consent first. Repeated refused requests pause runs for 30 minutes, and every result has a Report button.
 - **On the Mac.** Safari on iOS has no right-click menus for extensions.
 
 ## Install

@@ -74,6 +74,7 @@
             { "path": "../../../dist/callback.js", "target-membership": [ "Wiro Extension/resources" ] },
             { "path": "../../../dist/panel.js", "target-membership": [ "Wiro Extension/resources" ] },
             { "path": "../../../dist/icons", "target-membership": [ "Wiro Extension/resources" ] },
+            { "path": "../../../dist/safety", "target-membership": [ "Wiro Extension/resources" ] },
             { "path": "../../../dist/panel.html", "target-membership": [ "Wiro Extension/resources" ] },
             { "path": "../../../dist/manifest.json", "target-membership": [ "Wiro Extension/resources" ] },
             { "path": "../../../dist/panel.css", "target-membership": [ "Wiro Extension/resources" ] },
@@ -138,7 +139,7 @@
         "CODE_SIGN_ENTITLEMENTS": "Wiro/Wiro.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "COMBINE_HIDPI_IMAGES": "YES",
-        "CURRENT_PROJECT_VERSION": "19",
+        "CURRENT_PROJECT_VERSION": "24",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "ENABLE_OUTGOING_NETWORK_CONNECTIONS": "YES",
@@ -156,7 +157,7 @@
           "$(inherited)",
           "@executable_path/../Frameworks",
         ],
-        "MARKETING_VERSION": "0.2.0",
+        "MARKETING_VERSION": "0.2.1",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
@@ -186,7 +187,7 @@
       "build-settings": {
         "CODE_SIGN_ENTITLEMENTS": "Wiro Extension/Wiro Extension.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "19",
+        "CURRENT_PROJECT_VERSION": "24",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
@@ -200,7 +201,7 @@
           "@executable_path/../../../../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "12.0",
-        "MARKETING_VERSION": "0.2.0",
+        "MARKETING_VERSION": "0.2.1",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",

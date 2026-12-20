@@ -1,4 +1,5 @@
 import type { KeyValueStore, Platform, StoreOffer, StorePurchase } from '../core/src/platform.js';
+import { createSafetyGate } from '../core/src/safety/gate.js';
 import { CALLBACK_URL } from './platform-constants.js';
 
 export { AUTH_MESSAGE, CALLBACK_URL } from './platform-constants.js';
@@ -95,10 +96,13 @@ const appStore: NonNullable<Platform['store']> = {
   },
 };
 
+const storage = store(browser.storage.local, 'local');
+const safetyFile = (name: string) => browser.runtime.getURL(`safety/${name}`);
+
 export const safariPlatform: Platform = {
   name: 'safari',
   version: browser.runtime.getManifest().version,
-  storage: store(browser.storage.local, 'local'),
+  storage,
   session: store(browser.storage.session, 'session'),
   clientId: 'wiro-extension-safari',
   redirectUri: () => CALLBACK_URL,
@@ -116,4 +120,18 @@ export const safariPlatform: Platform = {
     granted: () => browser.permissions.contains({ origins: ['<all_urls>'] }),
     request: () => browser.permissions.request({ origins: ['<all_urls>'] }),
   },
+  // Prompts, pictures and clips are checked on the Mac before a run, and
+  // results before they show, with the models packaged in safety/. Nothing is
+  // sent anywhere to be checked.
+  safety: createSafetyGate({
+    storage,
+    assets: { kernels: safetyFile('kernels.wasm'), image: safetyFile('image.bin'), text: safetyFile('text.bin'), vocabulary: safetyFile('vocab.txt') },
+  }),
+  // Templates that change real people stay out of the App Store build: effects
+  // (Wiro's and PixVerse's effect templates), talking photos, lip sync and
+  // dubbing, motion transfer (another clip's body movements and facial
+  // expressions copied onto the person in a photo), try-on, face and identity
+  // swaps, voice clones. Sound-effect models stay.
+  hiddenCategories: ['wiro-effects', 'talking-head', 'virtual-try-on', 'face-swap', 'swap', 'voice-clone'],
+  hiddenModels: /^pixverse\/effects |^sync\/|^\S*(?:lip-?sync|dubbing)|\bphotos? talk\b|face[ -]?swap|identity[ -]?swap|swaps? (?:a |the )?(?:person|people|faces?)\b|\bmotion[ -]?(?:control|transfer)\b|\bdreamactor\b/i,
 };
