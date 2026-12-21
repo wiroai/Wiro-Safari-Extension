@@ -2,9 +2,11 @@
 //  CreditsWindowController.swift
 //  Wiro AI
 //
-//  The purchase window: Credits.html in a web view, drawn like the setup
+//  The purchase window: Store.html in a web view, drawn like the setup
 //  window. CreditStore holds the state; render() hands the page what to show,
 //  fits the window to it, and the page posts back the button that was clicked.
+//  The page is not named Credits.html: the standard About panel shows a file
+//  by that name from the app bundle under the version line.
 //
 
 import Cocoa
@@ -46,7 +48,7 @@ final class CreditsWindowController: NSWindowController, WKNavigationDelegate, W
 
         webView.navigationDelegate = self
         webView.configuration.userContentController.add(self, name: "credits")
-        if let page = Bundle.main.url(forResource: "Credits", withExtension: "html"), let folder = Bundle.main.resourceURL {
+        if let page = Bundle.main.url(forResource: "Store", withExtension: "html"), let folder = Bundle.main.resourceURL {
             webView.loadFileURL(page, allowingReadAccessTo: folder)
         }
         store.changed = { [weak self] in self?.render() }
@@ -134,7 +136,7 @@ final class CreditsWindowController: NSWindowController, WKNavigationDelegate, W
         if !window.isVisible { window.center() }
     }
 
-    /// What Credits.js draws.
+    /// What Store.js draws.
     private func page() -> [String: Any] {
         var page: [String: Any] = ["busy": store.busy, "retry": store.phase == .unavailable]
         if let buying = store.buying { page["buying"] = buying }

@@ -5,7 +5,7 @@
     box-sizing: border-box;
 }
 
-/* Wiro colours, light and dark. The setup window (Main.html) and the purchase window (Credits.html) share them. */
+/* Wiro colours, light and dark. The setup window (Main.html) and the purchase window (Store.html) share them. */
 :root {
     color-scheme: light dark;
     --bg: #F9F8F5;
@@ -173,7 +173,7 @@ body[data-state="unknown"] .steps[data-show~="unknown"] {
     display: block !important;
 }
 
-/* The purchase window (Credits.html). */
+/* The purchase window (Store.html). */
 
 [hidden] {
     display: none !important;
