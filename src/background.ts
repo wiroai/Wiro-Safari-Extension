@@ -3,11 +3,10 @@ import { loadCatalog, withoutCategories } from '../core/src/catalog/catalog.js';
 import { DEFAULT_CONFIG } from '../core/src/config.js';
 import { OAuth } from '../core/src/auth/oauth.js';
 import { AUTH_MESSAGE, CALLBACK_URL, safariPlatform } from './platform.js';
+import { PANEL_WHERE } from './platform-constants.js';
 
 // The background: builds the right-click menus, opens the panel for a click,
 // and finishes the sign-in when wiro.ai sends the browser back.
-
-const PANEL_TAB_KEY = 'wiro.safari.panelTab';
 
 const menus: MenusApi = {
   removeAll: () => browser.contextMenus.removeAll(),
@@ -43,18 +42,29 @@ browser.runtime.onStartup.addListener(() => void setUpMenus());
 
 // Safari has no side panel, and its toolbar popup closes when focus moves, so a
 // right-click opens the panel in a tab. A second click reuses that tab.
+// Safari does not fail tabs.update() for a tab that was closed, so a saved tab
+// id cannot tell whether the panel is still open: the open panel tab answers
+// with its id instead, and with no answer a new tab opens.
+async function openPanelTab(): Promise<number | undefined> {
+  const answer: unknown = await Promise.race([
+    browser.runtime.sendMessage({ type: PANEL_WHERE }).catch(() => undefined),
+    new Promise<undefined>(resolve => setTimeout(resolve, 500)),
+  ]);
+  const tabId = (answer as { tabId?: unknown } | undefined)?.tabId;
+  return typeof tabId === 'number' ? tabId : undefined;
+}
+
 async function showPanel(): Promise<void> {
-  const known = await safariPlatform.session.get<number>(PANEL_TAB_KEY);
-  if (typeof known === 'number') {
+  const open = await openPanelTab();
+  if (open !== undefined) {
     try {
-      await browser.tabs.update(known, { active: true });
+      await browser.tabs.update(open, { active: true });
       return;
     } catch {
-      // That tab was closed.
+      // That tab closed a moment ago.
     }
   }
-  const tab = await browser.tabs.create({ url: browser.runtime.getURL('panel.html') });
-  if (tab.id !== undefined) await safariPlatform.session.set(PANEL_TAB_KEY, tab.id);
+  await browser.tabs.create({ url: browser.runtime.getURL('panel.html') });
 }
 
 browser.contextMenus.onClicked.addListener((info, tab) => {
