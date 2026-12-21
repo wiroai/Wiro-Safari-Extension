@@ -11,13 +11,32 @@ export { AUTH_MESSAGE, CALLBACK_URL } from './platform-constants.js';
 // script hands the address to the background, which finishes the sign-in
 // (see background.ts).
 
+// Safari checks a write against the area's quota as the characters already
+// stored, minus the bytes of the value being replaced, plus the bytes of the
+// new value. It counts a stored value that holds any non-ASCII character in
+// UTF-16, two bytes a character, so replacing a long value like that (a job
+// from a page whose title has an "é" or a "×") with a shorter one takes the
+// sum below zero. The number wraps around, Safari refuses the write
+// as "Exceeded storage quota" and keeps the old value, and every shorter write
+// after it fails the same way: right-clicks stop opening anything until Safari
+// restarts. With the old value removed there is nothing to subtract.
+export async function setItem(area: browser.storage.StorageArea, key: string, value: unknown): Promise<void> {
+  try {
+    await area.set({ [key]: value });
+  } catch (error) {
+    if (!/quota/i.test(error instanceof Error ? error.message : String(error))) throw error;
+    await area.remove(key);
+    await area.set({ [key]: value });
+  }
+}
+
 function store(area: browser.storage.StorageArea, areaName: string): KeyValueStore {
   return {
     async get<T>(key: string) {
       const values = await area.get(key);
       return values[key] as T | undefined;
     },
-    set: (key, value) => area.set({ [key]: value }),
+    set: (key, value) => setItem(area, key, value),
     remove: key => area.remove(key),
     onChanged(listener) {
       const handler = (changes: Record<string, browser.storage.StorageChange>, name: string) => {
