@@ -70,7 +70,9 @@ async function showPanel(): Promise<void> {
 browser.contextMenus.onClicked.addListener((info, tab) => {
   const job = jobFromClick(info, tab);
   if (!job) return;
-  void browser.storage.session.set({ [JOB_KEY]: job }).then(showPanel);
+  void safariPlatform.session.set(JOB_KEY, job).then(showPanel, (error: unknown) => {
+    console.error('Wiro could not keep the right-click job for the panel.', error);
+  });
 });
 
 const oauth = new OAuth(safariPlatform, DEFAULT_CONFIG);
