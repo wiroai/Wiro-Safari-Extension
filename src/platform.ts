@@ -118,6 +118,21 @@ const appStore: NonNullable<Platform['store']> = {
 const storage = store(browser.storage.local, 'local');
 const safetyFile = (name: string) => browser.runtime.getURL(`safety/${name}`);
 
+// By WebKit's rules a grant for *://*/* does not cover <all_urls>, so a check
+// for <all_urls> can say no after "Always Allow on Every Website", and the panel
+// asked again each time it opened. A check for *://*/* is right for both.
+const everyWebsiteAllowed = () => browser.permissions.contains({ origins: ['*://*/*'] });
+
+// Once some website is allowed, Safari answers a request for every website with
+// yes, without asking and without allowing anything. It still asks about a
+// website by name, so the request then also names wiro.ai, where the sign-in
+// ends. This is read when the page opens: a request has to go out in the click.
+const websitesToAsk = ['<all_urls>'];
+void browser.permissions.getAll().then(({ origins = [] }) => {
+  const every = origins.includes('<all_urls>') || origins.includes('*://*/*');
+  if (origins.length > 0 && !every) websitesToAsk.push(`${new URL(CALLBACK_URL).origin}/*`);
+});
+
 export const safariPlatform: Platform = {
   name: 'safari',
   version: browser.runtime.getManifest().version,
@@ -136,8 +151,8 @@ export const safariPlatform: Platform = {
   // Safari shows the right-click items only on websites the extension may use,
   // so the panel asks for every website (it must run inside a click).
   siteAccess: {
-    granted: () => browser.permissions.contains({ origins: ['<all_urls>'] }),
-    request: () => browser.permissions.request({ origins: ['<all_urls>'] }),
+    granted: everyWebsiteAllowed,
+    request: () => browser.permissions.request({ origins: websitesToAsk }).then(everyWebsiteAllowed),
   },
   // Prompts, pictures and clips are checked on the Mac before a run, and
   // results before they show, with the models packaged in safety/. Nothing is

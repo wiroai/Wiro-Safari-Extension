@@ -74,8 +74,11 @@ npm install
 (cd core && npm install)
 npm run typecheck
 npm run build
+npm test
 npm run xcode
 ```
+
+`npm test` opens the built panel in your Mac's own WebKit extension runtime with different website permissions and checks what the panel asks for. It needs macOS 15.4 or newer.
 
 `npm run xcode` builds the app without signing, as a compile check. To run it, open `xcode/Wiro/Wiro.xcodeproj`, choose your team under Signing & Capabilities for both targets, and run the Wiro scheme. Then turn the extension on in Safari Settings > Extensions. A build signed only for development needs Develop > Allow Unsigned Extensions (show the Develop menu under Settings > Advanced).
 
@@ -104,7 +107,7 @@ Shipping the app on the Mac App Store needs an Apple Developer Program membershi
 | `storage` | the sign-in tokens, the tray, run history and the last model picked per action |
 | `nativeMessaging` | asking the Wiro AI app for its App Store purchases of Wiro credit |
 | content script on `https://wiro.ai/extension/callback*` | finishing the sign-in |
-| website access (`<all_urls>`) | Safari shows an extension's right-click items only on websites it may use. The Sign in button asks for every website once (Always Allow on Every Website); the panel offers the same button until it is granted. The extension still reads only what you right-click. |
+| website access (`<all_urls>`) | Safari shows an extension's right-click items only on websites it may use. The Sign in button asks for every website once (Always Allow on Every Website); the panel offers the same button until it is granted. If only some websites are allowed, Safari no longer asks about all of them: the Sign in button then asks for wiro.ai, where the sign-in ends, and the panel says where to allow the rest. The extension still reads only what you right-click. |
 
 The extension reads only what a right-click hands it (the item's address, the selected text or the page address) and sends it to Wiro when you start a run. See the [Wiro privacy policy](https://wiro.ai/agreement/privacy-policy).
 
